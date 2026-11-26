@@ -13,11 +13,16 @@ function App() {
   const [activeView, setActiveView] = useState<string>("load");
 
   useEffect(() => {
+    if (!token) {
+      setHealth(null);
+      return;
+    }
+
     fetch("/api/health")
       .then((res) => res.json())
       .then((data) => setHealth(data))
       .catch(() => setHealth(null));
-  }, []);
+  }, [token]);
 
   return (
     <main className="container">
@@ -34,8 +39,8 @@ function App() {
               value={activeView}
               onChange={(e) => setActiveView(e.target.value)}
             >
-              <option value="search">LogSearch</option>
-              <option value="load">LogLoad</option>
+              <option value="search">Search</option>
+              <option value="load">Load</option>
               <option value="health">Health</option>
             </select>
           </li>
@@ -43,10 +48,13 @@ function App() {
       </nav>
 
       <Auth token={token} setToken={setToken} />
-
-      {activeView === "health" && <Health health={health} />}
-      {activeView === "load" && <LogLoad />}
-      {activeView === "search" && <LogSearch token={token} />}
+      {token && (
+        <>
+          {activeView === "health" && <Health health={health} />}
+          {activeView === "load" && <LogLoad />}
+          {activeView === "search" && <LogSearch token={token} />}
+        </>
+      )}
     </main>
   );
 }

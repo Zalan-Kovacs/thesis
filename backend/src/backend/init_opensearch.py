@@ -20,7 +20,7 @@ KNOWLEDGE_INDEX = "incident-knowledge"
 PIPELINE_NAME = "hybrid-log-pipeline"
 
 
-def init_system_logs(force_drop: bool = False):
+def initSystemLogs(force_drop: bool = False):
     if client.indices.exists(index=SYSTEM_LOGS_INDEX):
         if force_drop:
             client.indices.delete(index=SYSTEM_LOGS_INDEX)
@@ -61,7 +61,7 @@ def init_system_logs(force_drop: bool = False):
     print(f"[OK] '{SYSTEM_LOGS_INDEX}' index created.")
 
 
-def init_incident_knowledge():
+def initIncidentKnowledge():
     if client.indices.exists(index=KNOWLEDGE_INDEX):
         print(f"[SKIP] '{KNOWLEDGE_INDEX}' already exists.")
         return
@@ -98,7 +98,7 @@ def init_incident_knowledge():
     print(f"[OK] '{KNOWLEDGE_INDEX}' index created.")
 
 
-def init_search_pipeline():
+def initSearchPipeline():
     pipeline_body = {
         "description": "Pipeline for BM25 and k-NN score normalization",
         "phase_results_processors": [
@@ -122,15 +122,15 @@ def init_search_pipeline():
         print(f"[ERROR] Pipeline setup failed: {e}", file=sys.stderr)
 
 
-def init_all(force_drop_logs: bool = False):
+def initAll(force_drop_logs: bool = False):
     try:
-        init_system_logs(force_drop=force_drop_logs)
-        init_incident_knowledge()
-        init_search_pipeline()
+        initSystemLogs(force_drop=force_drop_logs)
+        initIncidentKnowledge()
+        initSearchPipeline()
     except Exception as e:
         print(f"[WARN] OpenSearch init skipped or failed: {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":
     drop_logs = "--reset-logs" in sys.argv
-    init_all(force_drop_logs=drop_logs)
+    initAll(force_drop_logs=drop_logs)

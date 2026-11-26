@@ -2,13 +2,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .init_opensearch import init_all
+from .init_opensearch import initAll
 from .routers import auth, logs
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_all(force_drop_logs=False)
+    initAll(force_drop_logs=False)
     yield
 
 app = FastAPI(lifespan=lifespan)

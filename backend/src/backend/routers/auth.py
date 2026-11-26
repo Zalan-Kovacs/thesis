@@ -68,7 +68,7 @@ class SavedPatternModel(Base):
 Base.metadata.create_all(bind=engine)
 
 
-def get_db():
+def getDb():
     db = SessionLocal()
     try:
         yield db
@@ -76,27 +76,27 @@ def get_db():
         db.close()
 
 
-def get_password_hash(password: str) -> str:
+def getPasswordHash(password: str) -> str:
     pwd_bytes = password.encode("utf-8")[:72]
     salt = bcrypt.gensalt()
     return bcrypt.hashpw(pwd_bytes, salt).decode("utf-8")
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
+def verifyPassword(plain_password: str, hashed_password: str) -> bool:
     pwd_bytes = plain_password.encode("utf-8")[:72]
     return bcrypt.checkpw(pwd_bytes, hashed_password.encode("utf-8"))
 
 
-def create_access_token(data: dict) -> str:
+def createAccessToken(data: dict) -> str:
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def get_current_user(
+def getCurrentUser(
     token: Annotated[str, Depends(oauth2_scheme)],
-    db: Annotated[Session, Depends(get_db)],
+    db: Annotated[Session, Depends(getDb)],
 ) -> UserModel:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -126,14 +126,14 @@ class UserRegister(BaseModel):
 
 
 @router.post("/register")
-def register(user_data: UserRegister, db: Annotated[Session, Depends(get_db)]):
+def register(user_data: UserRegister, db: Annotated[Session, Depends(getDb)]):
     existing = (
         db.query(UserModel).filter(UserModel.username == user_data.username).first()
     )
     if existing:
         raise HTTPException(status_code=400, detail="Username already taken.")
 
-    hashed = get_password_hash(user_data.password)
+    hashed = getPasswordHash(user_data.password)
     user = UserModel(
         username=user_data.username, hashed_password=hashed, role="engineer"
     )
@@ -145,16 +145,16 @@ def register(user_data: UserRegister, db: Annotated[Session, Depends(get_db)]):
 @router.post("/login")
 def login(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-    db: Annotated[Session, Depends(get_db)],
+    db: Annotated[Session, Depends(getDb)],
 ):
     user = db.query(UserModel).filter(UserModel.username == form_data.username).first()
-    if not user or not verify_password(form_data.password, str(user.hashed_password)):
+    if not user or not verifyPassword(form_data.password, str(user.hashed_password)):
         raise HTTPException(status_code=400, detail="Incorrect username or password.")
 
-    token = create_access_token(data={"sub": user.username, "role": user.role})
+    token = createAccessToken(data={"sub": user.username, "role": user.role})
     return {"access_token": token, "token_type": "bearer"}
 
 
 @router.get("/me")
-def get_me(current_user: Annotated[UserModel, Depends(get_current_user)]):
+def getMe(current_user: Annotated[UserModel, Depends(getCurrentUser)]):
     return {"username": current_user.username, "role": current_user.role}

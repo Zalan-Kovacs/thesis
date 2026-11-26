@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 
 interface LogHit {
   _id: string;
-  _score?: number;
+  _score?: number | null;
   _source: {
     timeStamp: string;
     service: string;
@@ -61,7 +61,6 @@ export default function LogSearch({ token }: LogSearchProps) {
     null,
   );
 
-  // Megoldás mentése
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [resolutionDrafts, setResolutionDrafts] = useState<
     Record<string, string>
@@ -252,18 +251,37 @@ export default function LogSearch({ token }: LogSearchProps) {
             paddingBottom: "1rem",
           }}
         >
-          <div>
-            <strong>Saved patterns: </strong>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
+          >
+            <strong>Saved patterns:</strong>
             {patterns.length === 0 ? (
               <small>There are no saved patterns.</small>
             ) : (
               patterns.map((p) => (
-                <span key={p.id} style={{ marginRight: "8px" }}>
-                  <button type="button" onClick={() => applyFilters(p)}>
+                <span
+                  key={p.id}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.25rem",
+                  }}
+                >
+                  <button
+                    type="button"
+                    style={{ width: "auto", marginBottom: 0 }}
+                    onClick={() => applyFilters(p)}
+                  >
                     {p.name}
                   </button>
                   <button
                     type="button"
+                    style={{ width: "auto", marginBottom: 0 }}
                     onClick={() => handleDeletePattern(p.id)}
                   >
                     x
@@ -273,8 +291,8 @@ export default function LogSearch({ token }: LogSearchProps) {
             )}
             <button
               type="button"
+              style={{ width: "auto", marginBottom: 0 }}
               onClick={() => setShowSavePattern(!showSavePattern)}
-              style={{ marginLeft: "8px" }}
             >
               {showSavePattern ? "Cancel" : "Save pattern"}
             </button>
@@ -315,7 +333,7 @@ export default function LogSearch({ token }: LogSearchProps) {
               <option value="" disabled>
                 {history.length === 0
                   ? "No search history"
-                  : "Select from seatrch history"}
+                  : "Select from search history"}
               </option>
               {history.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -387,7 +405,7 @@ export default function LogSearch({ token }: LogSearchProps) {
                   <span> [{item._source.severity}] </span>
                 </div>
                 <div>
-                  {item._score !== undefined && (
+                  {typeof item._score === "number" && (
                     <span style={{ color: "var(--pico-muted-color)" }}>
                       (Score: {item._score.toFixed(4)})
                     </span>
@@ -396,7 +414,15 @@ export default function LogSearch({ token }: LogSearchProps) {
               </header>
               <code>{item._source.message}</code>
 
-              <div>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "0.75rem",
+                  marginTop: "0.75rem",
+                }}
+              >
                 {itemSuggestions && itemSuggestions.length > 0 ? (
                   <div
                     style={{
@@ -414,7 +440,7 @@ export default function LogSearch({ token }: LogSearchProps) {
                       <div
                         key={idx}
                         style={{
-                          margin: "0.5rem 0",
+                          margin: "0.5rem 5",
                           background: "var(--pico-card-background-color)",
                           padding: "0.5rem",
                           borderRadius: "4px",
@@ -434,7 +460,6 @@ export default function LogSearch({ token }: LogSearchProps) {
 
                     <button
                       type="button"
-                      className="secondary outline"
                       onClick={() =>
                         setSuggestions((prev) => {
                           const next = { ...prev };
@@ -454,7 +479,6 @@ export default function LogSearch({ token }: LogSearchProps) {
                     </small>
                     <button
                       type="button"
-                      className="secondary outline"
                       style={{ marginLeft: "0.5rem" }}
                       onClick={() =>
                         setSuggestions((prev) => {

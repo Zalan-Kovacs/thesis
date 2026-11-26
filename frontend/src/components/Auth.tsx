@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 interface User {
   username: string;
@@ -14,6 +15,7 @@ export default function Auth({ token, setToken }: AuthProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [message, setMessage] = useState<{
     text: string;
@@ -30,7 +32,7 @@ export default function Auth({ token, setToken }: AuthProps) {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Érvénytelen token");
+        if (!res.ok) throw new Error("Invalid token");
         return res.json();
       })
       .then((data: User) => setCurrentUser(data))
@@ -115,7 +117,17 @@ export default function Auth({ token, setToken }: AuthProps) {
   }
 
   return (
-    <div style={{ maxWidth: "420px", margin: "2rem auto", textAlign: "left" }}>
+    <div
+      style={{
+        maxWidth: "420px",
+        margin: "2rem auto",
+        textAlign: "left",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "0.5rem",
+        marginTop: "1rem",
+      }}
+    >
       <h4 style={{ margin: 0 }}>{isLogin ? "Login" : "Registration"}</h4>
       {message && (
         <p
@@ -127,7 +139,14 @@ export default function Auth({ token, setToken }: AuthProps) {
         </p>
       )}
       <article>
-        <form onSubmit={handleSubmit}>
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
           <input
             type="text"
             placeholder="Username"
@@ -135,22 +154,59 @@ export default function Auth({ token, setToken }: AuthProps) {
             onChange={(e) => setUsername(e.target.value)}
             required
           />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button type="submit">{isLogin ? "Login" : "Registration"}</button>
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              marginBottom: "1rem",
+            }}
+          >
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={{ paddingRight: "2.75rem", marginBottom: 0 }}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              style={{
+                position: "absolute",
+                right: "0.75rem",
+                top: "50%",
+                transform: "translateY(-50%)",
+                background: "none",
+                border: "none",
+                padding: 0,
+                margin: 0,
+                width: "auto",
+                color: "var(--pico-muted-color)",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+          <button
+            type="submit"
+            style={{ width: "240px", marginBottom: "0.5rem" }}
+          >
+            {isLogin ? "Login" : "Register"}
+          </button>
           <button
             type="button"
+            style={{ width: "240px", marginBottom: 0 }}
             onClick={() => {
               setIsLogin(!isLogin);
               setMessage(null);
             }}
           >
-            {isLogin ? "I don't have an account" : "Back to login."}
+            {isLogin ? "Register" : "Back"}
           </button>
         </form>
       </article>

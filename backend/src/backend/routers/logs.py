@@ -11,14 +11,14 @@ from opensearchpy import OpenSearchException, helpers
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from ..embeddings import get_embedding, get_embeddings_batch
+from ..embeddings import getEmbedding, getEmbeddingsBatch
 from ..init_opensearch import KNOWLEDGE_INDEX, PIPELINE_NAME, SYSTEM_LOGS_INDEX, client
 from .auth import (
     SavedPatternModel,
     SearchHistoryModel,
     UserModel,
-    get_current_user,
-    get_db,
+    getCurrentUser,
+    getDb,
 )
 
 router = APIRouter(
@@ -69,7 +69,7 @@ def normalize_severity(svr: str | None) -> str:
         return "ERROR"
     return "INFO"
 
-def compute_log_id(service: str, timestamp_iso: str, message: str) -> str:
+def computeLogId(service: str, timestamp_iso: str, message: str) -> str:
     raw = f"{service.strip()}|{timestamp_iso.strip()}|{message.strip()}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -154,7 +154,7 @@ def ingestFile(
             raise HTTPException(status_code=400, detail=f"Invalid timestamp: {ts_val}")
 
         ts_iso = parsed_ts.isoformat()
-        doc_id = compute_log_id(service.strip(), ts_iso, message_val)
+        doc_id = computeLogId(service.strip(), ts_iso, message_val)
         template_str = mask_identifiers(message_val)
 
         lines.append(
@@ -174,7 +174,7 @@ def ingestFile(
         )
     if lines:
         messages = [item["_source"]["message"] for item in lines]
-        vectors = get_embeddings_batch(messages)
+        vectors = getEmbeddingsBatch(messages)
         for item, vec in zip(lines, vectors):
             item["_source"]["message_vector"] = vec
             
@@ -188,81 +188,6 @@ def ingestFile(
 
     return {"status": "success", "indexed_count": success_count, "errors_count": errors}
 
-
-@router.get("/load", response_model=list[LogEntry])
-def loadLogs():
-    if not os.path.exists(LOGS_PATH):
-        raise HTTPException(
-            status_code=404, detail="Log file not found. Run log_generator.py first."
-        )
-
-    with open(LOGS_PATH, "r", encoding="utf-8", errors="replace") as f:
-        lines = f.readlines()
-    logs = []
-    for line in lines:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            parts = line.split(": ")
-            if len(parts) >= 3:
-                timeStampStr = parts[0]
-                severity = normalize_severity(parts[1])
-                message = ": ".join(parts[2:]).strip()
-            else:
-                timeStampStr = parts[0]
-                severity = "INFO"
-                message = parts[1]
-            try:
-                timeStamp = datetime.strptime(
-                    timeStampStr, "%Y-%m-%d %H:%M:%S"
-                ).replace(tzinfo=ZoneInfo("UTC"))
-            except ValueError:
-                timeStamp = datetime.now(ZoneInfo("UTC"))
-            service = "def_svc"
-            formattedText = f"[{service}] [{severity}] {message}"
-            entry = LogEntry(
-                timeStamp=timeStamp,
-                service=service,
-                severity=severity,
-                message=message,
-                source="historic",
-                formattedText=formattedText,
-            )
-            logs.append(entry)
-        except Exception as e:
-            print(e)
-
-    return logs
-
-@router.get("/index")
-def indexLogs():
-    logs = loadLogs()
-    if not logs:
-        raise HTTPException(status_code=400, detail="No logs To Index")
-    messages = [log.message for log in logs]
-    vectors = get_embeddings_batch(messages)
-
-    actions = []
-    for log, vec in zip(logs, vectors):
-        log.message_vector = vec
-        template = mask_identifiers(log.message)
-        src = log.model_dump(mode="json")
-        src["template"] = template
-        doc_id = compute_log_id(log.service, src["timeStamp"], log.message)
-        actions.append(
-            {
-                "_index": SYSTEM_LOGS_INDEX,
-                "_id": doc_id,
-                "_source": src,
-            }
-        )
-
-    success_count, errors = helpers.bulk(
-        client, actions, stats_only=True, raise_on_error=False
-    )
-    client.indices.refresh(index=SYSTEM_LOGS_INDEX)
-    return {"status": 200, "indexed_count": success_count, "errors_count": errors}
 
 @router.get("/all")
 def getAllLogs():
@@ -380,7 +305,7 @@ def hybridSearchLogs(
             except OpenSearchException as e:
                 raise HTTPException(status_code=500, detail=str(e))
 
-    queryVector = get_embedding(q_clean)
+    queryVector = getEmbedding(q_clean)
     keywordQuery = {
         "bool": {
             "must": [{"match": {"message": q_clean}}],
@@ -411,9 +336,9 @@ def hybridSearchLogs(
 
 
 @router.post("/knowledge/resolve")
-def save_incident_resolution(
+def saveIncidentResolution(
     data: IncidentResolutionCreate,
-    current_user: Annotated[UserModel, Depends(get_current_user)],
+    current_user: Annotated[UserModel, Depends(getCurrentUser)],
 ):
     if not data.resolution.strip():
         raise HTTPException(
@@ -422,7 +347,7 @@ def save_incident_resolution(
 
     clean_msg = data.problem_message.strip()
     masked_msg = mask_identifiers(clean_msg)
-    vector = get_embedding(masked_msg)
+    vector = getEmbedding(masked_msg)
 
     doc_id = hashlib.sha256(
         f"{data.service.strip()}|{masked_msg}|{data.resolution.strip()}".encode("utf-8")
@@ -455,7 +380,7 @@ def save_incident_resolution(
 
 
 @router.get("/knowledge/suggest")
-def suggest_resolution_for_log(
+def suggestResolutionForLog(
     message: str,
     threshold: float = 1.80,
     limit: int = Query(default=3, ge=1, le=20),
@@ -466,7 +391,7 @@ def suggest_resolution_for_log(
     if not client.indices.exists(index=KNOWLEDGE_INDEX):
         return {"match": False, "count": 0, "suggestions": []}
 
-    query_vector = get_embedding(mask_identifiers(message.strip()))
+    query_vector = getEmbedding(mask_identifiers(message.strip()))
 
     knn_query = {
         "size": limit,
@@ -517,8 +442,8 @@ def suggest_resolution_for_log(
 @router.post("/history")
 def record_search_history(
     params: SearchParamsPayload,
-    current_user: Annotated[UserModel, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[UserModel, Depends(getCurrentUser)],
+    db: Annotated[Session, Depends(getDb)],
 ):
     history_entry = SearchHistoryModel(
         user_id=current_user.id,
@@ -533,9 +458,9 @@ def record_search_history(
     return {"status": "ok"}
 
 @router.get("/history")
-def get_search_history(
-    current_user: Annotated[UserModel, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
+def getSearchHistory(
+    current_user: Annotated[UserModel, Depends(getCurrentUser)],
+    db: Annotated[Session, Depends(getDb)],
 ):
     entries = (
         db.query(SearchHistoryModel)
@@ -549,8 +474,8 @@ def get_search_history(
 @router.post("/patterns")
 def create_saved_pattern(
     pattern: SavePatternPayload,
-    current_user: Annotated[UserModel, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[UserModel, Depends(getCurrentUser)],
+    db: Annotated[Session, Depends(getDb)],
 ):
     if not pattern.name.strip():
         raise HTTPException(status_code=400, detail="Pattern name cannot be empty.")
@@ -570,9 +495,9 @@ def create_saved_pattern(
 
 
 @router.get("/patterns")
-def get_saved_patterns(
-    current_user: Annotated[UserModel, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
+def getSavedPatterns(
+    current_user: Annotated[UserModel, Depends(getCurrentUser)],
+    db: Annotated[Session, Depends(getDb)],
 ):
     patterns = (
         db.query(SavedPatternModel)
@@ -586,8 +511,8 @@ def get_saved_patterns(
 @router.delete("/patterns/{pattern_id}")
 def delete_saved_pattern(
     pattern_id: int,
-    current_user: Annotated[UserModel, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[UserModel, Depends(getCurrentUser)],
+    db: Annotated[Session, Depends(getDb)],
 ):
     pattern = (
         db.query(SavedPatternModel)
