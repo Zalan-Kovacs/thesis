@@ -1,0 +1,13 @@
+2026-09-15 14:02:37: Error: Service is down
+2026-09-15 14:02:42: Error: Service is down
+2026-09-15 14:02:47: Error: SQL database connection timeout for user 'appuser' on dbserver.internal.net.
+2026-09-15 14:02:52: Error: Service is down
+2026-09-15 14:02:57: Error: File 'config.txt' not found in the directory on host example.net.
+2026-09-15 14:03:02: Error: Application 'AppService' crashed due to memory overflow on 10.10.1.200.
+2026-09-15 14:03:07: Warning: Low memory detected on server at 192.168.0.101.
+2026-09-15 14:03:12: Error: Service is down
+2026-09-15 14:03:17: Info: SQL transaction completed successfully on database 'HRDB'.
+2026-09-15 14:03:22: Error: Service is down
+2026-09-15 14:03:27: Error: SQL database connection timeout for user 'appuser' on dbserver.internal.net.
+2026-09-15 14:03:32: Error: Network connection lost with gateway 10.0.0.1.
+2026-09-15 14:03:37: Error: Service is down
