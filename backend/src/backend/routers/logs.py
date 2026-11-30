@@ -120,10 +120,10 @@ def previewFile(file: UploadFile):
 
 @router.post("/ingest")
 def ingestFile(
-    file: UploadFile = File(...),
-    service: str = Form(...),
-    separator: str = Form(...),
-    mapping: str = Form(...),
+    file: Annotated[UploadFile, File()],
+    service: Annotated[str, Form()],
+    separator: Annotated[str, Form()],
+    mapping: Annotated[str, Form()],
 ):
     try:
         mapping_dict = json.loads(mapping)
@@ -372,7 +372,7 @@ def saveIncidentResolution(
     vector = getEmbedding(masked_msg)
 
     doc_id = hashlib.sha256(
-        f"{data.service.strip()}|{masked_msg}|{data.resolution.strip()}".encode("utf-8")
+        f"{data.service.strip()}|{masked_msg}|{data.resolution.strip()}".encode()
     ).hexdigest()
 
     doc = {
