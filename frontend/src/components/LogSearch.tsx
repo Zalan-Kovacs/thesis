@@ -126,7 +126,7 @@ export default function LogSearch({ token }: LogSearchProps) {
         fetchHistoryAndPatterns();
       }
     } catch (err) {
-      alert("Hiba a minta mentése során.");
+      alert("Failed to save the pattern.");
     }
   };
 
@@ -474,8 +474,7 @@ export default function LogSearch({ token }: LogSearchProps) {
                 ) : itemSuggestions === null ? (
                   <div style={{ marginTop: "0.5rem" }}>
                     <small>
-                      There are no solutions to above the given threshold
-                      (1.80).
+                      There are no solutions above the given threshold (1.80).
                     </small>
                     <button
                       type="button"

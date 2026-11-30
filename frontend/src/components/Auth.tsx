@@ -84,7 +84,7 @@ export default function Auth({ token, setToken }: AuthProps) {
 
         setIsLogin(true);
         setMessage({
-          text: "Successful registration, login.",
+          text: "Registration Successful. Please log in.",
           isError: false,
         });
         setPassword("");

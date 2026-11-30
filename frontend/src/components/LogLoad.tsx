@@ -30,17 +30,17 @@ export default function LogLoad() {
 
       const result = await response.json();
       if (!response.ok) return alert(result.detail || "Upload failed");
-      alert(`Successful indexing: ${result.indexed_count} row.`);
+      alert(`Successful indexing: ${result.indexed_count} rows.`);
     } catch (err) {
       console.error("Indexing error:", err);
-      alert("Network error during indexing");
+      alert("Error during indexing");
     }
   };
   const loadPreview = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!file) {
-      alert("Choose a File!");
+      alert("Choose a file first!");
       return;
     }
 

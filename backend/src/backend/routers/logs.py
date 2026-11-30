@@ -1,6 +1,5 @@
 import hashlib
 import json
-import os
 import re
 from datetime import datetime
 from typing import Annotated
@@ -79,6 +78,15 @@ def split_log_line(line: str, separator: str) -> list[str]:
         return re.split(r"\s+", line.strip())
     return line.split(separator)
 
+def flushChunk(chunk: list[dict], client, index_name: str = SYSTEM_LOGS_INDEX):
+    if not chunk:
+        return 0, 0
+    vectors = getEmbeddingsBatch([item["_source"]["message"] for item in chunk])
+    for item, vector in zip(chunk, vectors):
+        item["_source"]["message_vector"] = vector
+    count, failed = helpers.bulk(client, chunk, raise_on_error=False, request_timeout=120)
+    return count, len(failed)
+
 class LogEntry(BaseModel):
     timeStamp: datetime
     service: str = "sys"
@@ -117,10 +125,17 @@ def ingestFile(
     separator: str = Form(...),
     mapping: str = Form(...),
 ):
-    mapping_dict = json.loads(mapping)
-    lines = []
+    try:
+        mapping_dict = json.loads(mapping)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON mapping")
+    
+    batch: dict[str, dict] = {}
+    total_indexed = 0
+    total_errors = 0
+
     for line_bytes in file.file:
-        line = line_bytes.decode("utf-8").strip()
+        line = line_bytes.decode("utf-8", errors="replace").strip()
         if not line:
             continue
 
@@ -157,37 +172,44 @@ def ingestFile(
         doc_id = computeLogId(service.strip(), ts_iso, message_val)
         template_str = mask_identifiers(message_val)
 
-        lines.append(
-            {
-                "_index": SYSTEM_LOGS_INDEX,
-                "_id": doc_id,
-                "_source": {
-                    "timeStamp": ts_iso,
-                    "service": service,
-                    "severity": svr_val or "INFO",
-                    "message": message_val,
-                    "template": template_str,
-                    "source": "historic",
-                    "formattedText": f"[{service}] [{svr_val}] {message_val}",
-                },
-            }
-        )
-    if lines:
-        messages = [item["_source"]["message"] for item in lines]
-        vectors = getEmbeddingsBatch(messages)
-        for item, vec in zip(lines, vectors):
-            item["_source"]["message_vector"] = vec
-            
+        batch[doc_id] = {
+            "_index": SYSTEM_LOGS_INDEX,
+            "_id": doc_id,
+            "_source": {
+                "timeStamp": ts_iso,
+                "service": service,
+                "severity": svr_val or "INFO",
+                "message": message_val,
+                "template": template_str,
+                "source": "historic",
+                "formattedText": f"[{service}] [{svr_val}] {message_val}",
+            },
+        }
+
+        if len(batch) >= 500:
+            ok, err = flushChunk(list(batch.values()), client)
+            total_indexed += ok
+            total_errors += err
+            batch.clear()
+
+    if batch:
+        ok, err = flushChunk(list(batch.values()), client)
+        total_indexed += ok
+        total_errors += err
+        batch.clear()
+
     try:
-        success_count, errors = helpers.bulk(
-            client, lines, stats_only=True, raise_on_error=False
-        )
-        client.indices.refresh(index=SYSTEM_LOGS_INDEX)
+        client.indices.refresh(index=SYSTEM_LOGS_INDEX, params={"request_timeout": 120})
     except OpenSearchException as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-    return {"status": "success", "indexed_count": success_count, "errors_count": errors}
+    
 
+    return {
+        "status": "success",
+        "indexed_count": total_indexed,
+        "errors_count": total_errors,
+    }
 
 @router.get("/all")
 def getAllLogs():

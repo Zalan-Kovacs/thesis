@@ -1,0 +1,100 @@
+2026-10-04 12:49:30: WARN:  Invalid bearer token format or expired trace_id=7113ad2d
+2026-10-04 12:49:43: INFO:  Token successfully validated for user=5415 trace_id=39054205
+2026-10-04 12:49:53: INFO:  Token successfully validated for user=4823 trace_id=88cb228d
+2026-10-04 12:50:02: INFO:  Token successfully validated for user=2496 trace_id=b8cc1ce3
+2026-10-04 12:50:08: INFO:  Token successfully validated for user=4640 trace_id=3a8fb715
+2026-10-04 12:50:12: INFO:  Token successfully validated for user=8182 trace_id=9ccdabf5
+2026-10-04 12:50:21: INFO:  Token successfully validated for user=8315 trace_id=75a5aac6
+2026-10-04 12:50:28: INFO:  Token successfully validated for user=3936 trace_id=b25e5708
+2026-10-04 12:50:29: INFO:  Token successfully validated for user=6668 trace_id=be1fa372
+2026-10-04 12:50:33: INFO:  Token successfully validated for user=9785 trace_id=a35323e5
+2026-10-04 12:50:42: WARN:  Invalid bearer token format or expired trace_id=6d90def9
+2026-10-04 12:50:45: INFO:  Token successfully validated for user=9820 trace_id=0c01a7c2
+2026-10-04 12:50:58: INFO:  Token successfully validated for user=5642 trace_id=5e8e97ed
+2026-10-04 12:51:00: INFO:  Token successfully validated for user=3084 trace_id=79e7cedb
+2026-10-04 12:51:12: INFO:  Token successfully validated for user=5064 trace_id=a68cbfd5
+2026-10-04 12:51:14: INFO:  Token successfully validated for user=2395 trace_id=bfcff531
+2026-10-04 12:51:20: WARN:  Invalid bearer token format or expired trace_id=443950d1
+2026-10-04 12:51:28: INFO:  Token successfully validated for user=4158 trace_id=6fd8020e
+2026-10-04 12:51:31: INFO:  Token successfully validated for user=6253 trace_id=4f5c6e92
+2026-10-04 12:51:40: INFO:  Token successfully validated for user=6236 trace_id=91548349
+2026-10-04 12:51:46: INFO:  Token successfully validated for user=4832 trace_id=138f242f
+2026-10-04 12:51:59: WARN:  Invalid bearer token format or expired trace_id=063a4edf
+2026-10-04 12:52:05: INFO:  Token successfully validated for user=9014 trace_id=d3ae5c34
+2026-10-04 12:52:18: INFO:  Token successfully validated for user=4342 trace_id=48941fae
+2026-10-04 12:52:26: INFO:  Token successfully validated for user=8160 trace_id=3a2c0b37
+2026-10-04 12:52:36: INFO:  Token successfully validated for user=7909 trace_id=4929733a
+2026-10-04 12:52:48: INFO:  Token successfully validated for user=9905 trace_id=6e64f5de
+2026-10-04 12:53:00: INFO:  Token successfully validated for user=5827 trace_id=fe3f44ea
+2026-10-04 12:53:09: INFO:  Token successfully validated for user=9557 trace_id=41486b62
+2026-10-04 12:53:16: INFO:  Token successfully validated for user=3709 trace_id=0aa6d226
+2026-10-04 12:53:21: INFO:  Token successfully validated for user=4134 trace_id=45c44480
+2026-10-04 12:53:36: INFO:  Token successfully validated for user=8125 trace_id=50e8dc3a
+2026-10-04 12:53:44: INFO:  Token successfully validated for user=2784 trace_id=fa488ec7
+2026-10-04 12:53:52: INFO:  Token successfully validated for user=8073 trace_id=d53a6e46
+2026-10-04 12:53:56: INFO:  Token successfully validated for user=7834 trace_id=c173078b
+2026-10-04 12:54:03: WARN:  Invalid bearer token format or expired trace_id=f70e175f
+2026-10-04 12:54:09: INFO:  Token successfully validated for user=9454 trace_id=61a0c999
+2026-10-04 12:54:11: INFO:  Token successfully validated for user=4758 trace_id=836604b4
+2026-10-04 12:54:23: INFO:  Token successfully validated for user=5101 trace_id=ec8f9d47
+2026-10-04 12:54:35: INFO:  Token successfully validated for user=8968 trace_id=5bcf7996
+2026-10-04 12:54:40: INFO:  Token successfully validated for user=6987 trace_id=4f2d08e1
+2026-10-04 12:54:51: INFO:  Token successfully validated for user=2400 trace_id=e939025c
+2026-10-04 12:54:55: INFO:  Token successfully validated for user=9018 trace_id=516276bc
+2026-10-04 12:55:05: INFO:  Token successfully validated for user=6117 trace_id=3e37a696
+2026-10-04 12:55:07: INFO:  Token successfully validated for user=8197 trace_id=53b0d561
+2026-10-04 12:55:22: WARN:  Invalid bearer token format or expired trace_id=ecbd6974
+2026-10-04 12:55:28: INFO:  Token successfully validated for user=9593 trace_id=5f993332
+2026-10-04 12:55:29: INFO:  Token successfully validated for user=2360 trace_id=70867cf8
+2026-10-04 12:55:34: INFO:  Token successfully validated for user=6137 trace_id=af87bceb
+2026-10-04 12:55:36: INFO:  Token successfully validated for user=7396 trace_id=b11d9b63
+2026-10-04 12:55:43: WARN:  Invalid bearer token format or expired trace_id=21f3df7a
+2026-10-04 12:55:51: INFO:  Token successfully validated for user=7844 trace_id=64b57d84
+2026-10-04 12:55:53: INFO:  Token successfully validated for user=8607 trace_id=14c00036
+2026-10-04 12:56:02: INFO:  Token successfully validated for user=5304 trace_id=c4123f34
+2026-10-04 12:56:13: INFO:  Token successfully validated for user=2098 trace_id=e8916802
+2026-10-04 12:56:16: INFO:  Token successfully validated for user=5093 trace_id=651acfe0
+2026-10-04 12:56:30: INFO:  Token successfully validated for user=8586 trace_id=27b7b52d
+2026-10-04 12:56:40: INFO:  Token successfully validated for user=3790 trace_id=769d8850
+2026-10-04 12:56:50: INFO:  Token successfully validated for user=5789 trace_id=f68c957c
+2026-10-04 12:57:04: INFO:  Token successfully validated for user=4078 trace_id=8655910d
+2026-10-04 12:57:12: INFO:  Token successfully validated for user=2799 trace_id=fbc1ce0b
+2026-10-04 12:57:15: INFO:  Token successfully validated for user=2888 trace_id=54e17a2d
+2026-10-04 12:57:23: INFO:  Token successfully validated for user=9720 trace_id=aa2dc5a4
+2026-10-04 12:57:29: INFO:  Token successfully validated for user=6312 trace_id=38eb7176
+2026-10-04 12:57:42: INFO:  Token successfully validated for user=4369 trace_id=c4d67a80
+2026-10-04 12:57:48: INFO:  Token successfully validated for user=2234 trace_id=cc3992c6
+2026-10-04 12:57:52: INFO:  Token successfully validated for user=7301 trace_id=956c08cb
+2026-10-04 12:58:04: WARN:  Invalid bearer token format or expired trace_id=2796650a
+2026-10-04 12:58:12: INFO:  Token successfully validated for user=6026 trace_id=43e2d525
+2026-10-04 12:58:21: INFO:  Token successfully validated for user=6393 trace_id=83d7ab0b
+2026-10-04 12:58:23: INFO:  Token successfully validated for user=9473 trace_id=22086c1d
+2026-10-04 12:58:38: INFO:  Token successfully validated for user=1770 trace_id=4c3e40c0
+2026-10-04 12:58:39: WARN:  Invalid bearer token format or expired trace_id=4e276c3a
+2026-10-04 12:58:54: INFO:  Token successfully validated for user=4237 trace_id=ab2bfbbb
+2026-10-04 12:58:58: INFO:  Token successfully validated for user=7990 trace_id=474a79e6
+2026-10-04 12:59:06: INFO:  Token successfully validated for user=5171 trace_id=04577187
+2026-10-04 12:59:19: WARN:  Invalid bearer token format or expired trace_id=778cfc8b
+2026-10-04 12:59:22: INFO:  Token successfully validated for user=9859 trace_id=c69d9079
+2026-10-04 12:59:29: INFO:  Token successfully validated for user=4421 trace_id=2fbd4786
+2026-10-04 12:59:30: INFO:  Token successfully validated for user=3045 trace_id=6a044853
+2026-10-04 12:59:39: INFO:  Token successfully validated for user=6816 trace_id=c764b70b
+2026-10-04 12:59:53: INFO:  Token successfully validated for user=9756 trace_id=d4bc67c1
+2026-10-04 13:00:04: INFO:  Token successfully validated for user=8790 trace_id=558350e5
+2026-10-04 13:00:05: WARN:  Invalid bearer token format or expired trace_id=e863c9d1
+2026-10-04 13:00:20: INFO:  Token successfully validated for user=7443 trace_id=77ac26e3
+2026-10-04 13:00:33: INFO:  Token successfully validated for user=2702 trace_id=d52ac118
+2026-10-04 13:00:47: INFO:  Token successfully validated for user=2841 trace_id=2d8315c8
+2026-10-04 13:00:51: INFO:  Token successfully validated for user=7192 trace_id=b622469f
+2026-10-04 13:00:55: INFO:  Token successfully validated for user=5121 trace_id=2a8da342
+2026-10-04 13:01:02: INFO:  Token successfully validated for user=8534 trace_id=02a9a41c
+2026-10-04 13:01:11: INFO:  Token successfully validated for user=3556 trace_id=5e7e48f1
+2026-10-04 13:01:24: INFO:  Token successfully validated for user=7981 trace_id=b393b687
+2026-10-04 13:01:33: INFO:  Token successfully validated for user=7877 trace_id=82ca84b6
+2026-10-04 13:01:44: INFO:  Token successfully validated for user=9280 trace_id=414ec6a3
+2026-10-04 13:01:55: INFO:  Token successfully validated for user=6429 trace_id=a70cae81
+2026-10-04 13:02:09: INFO:  Token successfully validated for user=8536 trace_id=611dcb1f
+2026-10-04 13:02:16: WARN:  Invalid bearer token format or expired trace_id=289c9011
+2026-10-04 13:02:27: INFO:  Token successfully validated for user=5650 trace_id=1a384648
+2026-10-04 13:02:34: INFO:  Token successfully validated for user=4521 trace_id=2ebaa2ed
+2026-10-04 13:02:38: INFO:  Token successfully validated for user=3179 trace_id=b04838dd

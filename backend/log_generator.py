@@ -1,12 +1,13 @@
 import random
-import time
+import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
-# Parameters
-interval_in_seconds = 5  # Interval between log entries
-duration_in_minutes = 1  # Duration to run the script
-log_message = "Service is down"  # Custom log message
-log_file_path = "../log.log"  # Path to the log file
+default_sizes = [5000, 10000, 20000, 50000, 100000]  
+start_time = datetime(2026, 10, 10, 12, 0, 0)  
+max_step_in_seconds = 3  
+log_message = "Error: Service is down"  
+output_dir = Path(__file__).resolve().parent.parent / "logs"  
 
 # Fake log messages
 fake_messages = [
@@ -38,22 +39,25 @@ fake_messages = [
     "Error: Unable to establish SQL database connection with dbcluster.example.org due to network issues."
 ]
 
-# Function to write a log message with a timestamp
-def write_log(message):
-    with open(log_file_path, "a") as log_file:
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        log_file.write(f"{timestamp}: {message}\n")
+def generate_log_file(line_count):
+    rng = random.Random(line_count) 
+    file_path = output_dir / f"perf_{line_count}.log"
+    timestamp = start_time
+    with open(file_path, "w", encoding="utf-8") as log_file:
+        for _ in range(line_count):
+            timestamp += timedelta(seconds=rng.randint(1, max_step_in_seconds))
+            if rng.randint(0, 9) < 2:
+                message = log_message
+            else:
+                message = rng.choice(fake_messages)
+            log_file.write(f"{timestamp.isoformat()}: {message}\n")
+    return file_path
 
-# Main loop
-end_time = datetime.now() + timedelta(minutes=duration_in_minutes)
-while datetime.now() < end_time:
-    # Randomly decide whether to write custom log message or a fake message
-    if random.randint(0, 9) < 2:  # Roughly 20% chance to write the custom log message
-        message = log_message
-    else:
-        message = random.choice(fake_messages)
 
-    write_log(message)
-    time.sleep(interval_in_seconds)
+sizes = [int(arg) for arg in sys.argv[1:]] or default_sizes
+output_dir.mkdir(exist_ok=True)
+for size in sizes:
+    path = generate_log_file(size)
+    print(f"{path.name}: {size} lines, {path.stat().st_size / 2**20:.1f} MB")
 
 print("Log generation completed.")
