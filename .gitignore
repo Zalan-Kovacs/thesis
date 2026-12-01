@@ -29,4 +29,5 @@ npm-debug.log*
 # Docker / Infrastructure
 docker_data/
 opensearch_data/
-*.lognode_modules/
+*.log
+node_modules/
