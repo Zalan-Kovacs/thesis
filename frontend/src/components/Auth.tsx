@@ -16,6 +16,7 @@ export default function Auth({ token, setToken }: AuthProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [message, setMessage] = useState<{
     text: string;
@@ -44,6 +45,7 @@ export default function Auth({ token, setToken }: AuthProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setBusy(true);
     setMessage(null);
 
     if (isLogin) {
@@ -72,6 +74,7 @@ export default function Auth({ token, setToken }: AuthProps) {
           isError: true,
         });
       }
+      setBusy(false);
     } else {
       try {
         const res = await fetch("/api/auth/register", {
@@ -94,6 +97,7 @@ export default function Auth({ token, setToken }: AuthProps) {
           isError: true,
         });
       }
+      setBusy(false);
     }
   };
 
@@ -194,12 +198,15 @@ export default function Auth({ token, setToken }: AuthProps) {
           </div>
           <button
             type="submit"
+            aria-busy={busy}
+            disabled={busy}
             style={{ width: "240px", marginBottom: "0.5rem" }}
           >
             {isLogin ? "Login" : "Register"}
           </button>
           <button
             type="button"
+            disabled={busy}
             style={{ width: "240px", marginBottom: 0 }}
             onClick={() => {
               setIsLogin(!isLogin);

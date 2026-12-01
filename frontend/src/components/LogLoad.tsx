@@ -6,6 +6,8 @@ export default function LogLoad() {
   const [previewLine, setPreviewLine] = useState<string>("");
   const [separator, setSeparator] = useState<string>(" ");
   const [fieldMapping, setFieldMapping] = useState<Record<number, string>>({});
+  const [previewing, setPreviewing] = useState(false);
+  const [indexing, setIndexing] = useState(false);
 
   const handleFieldChange = (index: number, field: string) => {
     setFieldMapping((prev) => ({
@@ -22,6 +24,7 @@ export default function LogLoad() {
     formData.append("separator", separator);
     formData.append("mapping", JSON.stringify(fieldMapping));
 
+    setIndexing(true);
     try {
       const response = await fetch("/api/logs/ingest", {
         method: "POST",
@@ -34,16 +37,18 @@ export default function LogLoad() {
     } catch (err) {
       console.error("Indexing error:", err);
       alert("Error during indexing");
+    } finally {
+      setIndexing(false);
     }
   };
   const loadPreview = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!file) {
       alert("Choose a file first!");
       return;
     }
 
+    setPreviewing(true);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -62,6 +67,8 @@ export default function LogLoad() {
     } catch (err) {
       console.error("Error during the load of preview:", err);
       alert("Failed to load preview.");
+    } finally {
+      setPreviewing(false);
     }
   };
   const tokens = previewLine
@@ -106,7 +113,13 @@ export default function LogLoad() {
           <option value="; ">";"</option>
           <option value=", ">", "</option>
         </select>
-        <button type="submit">Preview</button>
+        <button
+          type="submit"
+          aria-busy={previewing}
+          disabled={previewing || indexing}
+        >
+          Preview
+        </button>
       </form>
       {previewLine && (
         <div>
@@ -133,7 +146,12 @@ export default function LogLoad() {
         </div>
       )}
       {previewLine && (
-        <button type="button" onClick={handleIngest}>
+        <button
+          type="button"
+          onClick={handleIngest}
+          disabled={indexing}
+          aria-busy={indexing}
+        >
           Start Indexing
         </button>
       )}

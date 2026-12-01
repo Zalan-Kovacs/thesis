@@ -53,6 +53,8 @@ export default function LogSearch({ token }: LogSearchProps) {
   const [patterns, setPatterns] = useState<SavedPattern[]>([]);
   const [patternName, setPatternName] = useState("");
   const [showSavePattern, setShowSavePattern] = useState(false);
+  const [savingPattern, setSavingPattern] = useState(false);
+  const [savingKbId, setSavingKbId] = useState<string | null>(null);
 
   const [suggestions, setSuggestions] = useState<
     Record<string, SuggestionItem[] | null>
@@ -104,6 +106,7 @@ export default function LogSearch({ token }: LogSearchProps) {
 
   const handleSavePattern = async () => {
     if (!patternName.trim() || !token) return;
+    setSavingPattern(true);
     try {
       const res = await fetch("/api/logs/patterns", {
         method: "POST",
@@ -127,6 +130,8 @@ export default function LogSearch({ token }: LogSearchProps) {
       }
     } catch (err) {
       alert("Failed to save the pattern.");
+    } finally {
+      setSavingPattern(false);
     }
   };
 
@@ -215,7 +220,7 @@ export default function LogSearch({ token }: LogSearchProps) {
   const handleSaveToKnowledgeBase = async (log: LogHit) => {
     const resolution = resolutionDrafts[log._id]?.trim();
     if (!resolution || !token) return;
-
+    setSavingKbId(log._id);
     try {
       const res = await fetch("/api/logs/knowledge/resolve", {
         method: "POST",
@@ -238,6 +243,8 @@ export default function LogSearch({ token }: LogSearchProps) {
       handleFetchSuggestion(log._id, log._source.message);
     } catch (err) {
       alert(err instanceof Error ? err.message : "ERROR");
+    } finally {
+      setSavingKbId(null);
     }
   };
 
@@ -308,8 +315,9 @@ export default function LogSearch({ token }: LogSearchProps) {
               />
               <button
                 type="button"
+                disabled={!patternName.trim() || savingPattern}
+                aria-busy={savingPattern}
                 onClick={handleSavePattern}
-                disabled={!patternName.trim()}
               >
                 Save
               </button>
@@ -379,7 +387,9 @@ export default function LogSearch({ token }: LogSearchProps) {
             onChange={(e) => setDateTo(e.target.value)}
           />
         </div>
-        <button type="submit">Search</button>
+        <button type="submit" disabled={loading} aria-busy={loading}>
+          Search
+        </button>
       </form>
 
       {loading && <p>Searching...</p>}
@@ -493,6 +503,7 @@ export default function LogSearch({ token }: LogSearchProps) {
                 ) : (
                   <button
                     type="button"
+                    aria-busy={loadingSuggestionId === item._id}
                     onClick={() =>
                       handleFetchSuggestion(item._id, item._source.message)
                     }
@@ -533,7 +544,11 @@ export default function LogSearch({ token }: LogSearchProps) {
                   <button
                     type="button"
                     onClick={() => handleSaveToKnowledgeBase(item)}
-                    disabled={!resolutionDrafts[item._id]?.trim()}
+                    disabled={
+                      !resolutionDrafts[item._id]?.trim() ||
+                      savingKbId === item._id
+                    }
+                    aria-busy={savingKbId === item._id}
                   >
                     Save
                   </button>
